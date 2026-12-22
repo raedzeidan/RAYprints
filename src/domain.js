@@ -16,7 +16,13 @@ export const total=o=>o.subtotal_fils-o.discount_fils+o.delivery_fils;
 export const profit=o=>o.subtotal_fils-o.discount_fils-o.cost_fils;
 export const late=o=>o.due_date<dateToday()&&!['delivered','courier'].includes(o.status);
 export const sum=items=>items.reduce((a,i)=>({subtotal:a.subtotal+i.price_fils*i.quantity,cost:a.cost+i.cost_fils*i.quantity}),{subtotal:0,cost:0});
-export const fee=(g,items)=>items.length&&items.every(i=>i.delivery_included)?0:g==='عمان'?2000:3000;
+export const fee=(g,items)=>!g||!items.length||items.every(i=>i.delivery_included)?0:g==='عمان'?2000:3000;
+export const productName=p=>p?.name?.trim()||'صنف بدون اسم';
+export const customerName=o=>o?.customer?.trim()||'زبون بدون اسم';
+export const customerKey=o=>o.phone?.trim()?'phone:'+o.phone:'order:'+o.id;
+export const addressLabel=o=>[o.governorate,o.area,o.address].filter(Boolean).join(' · ')||'—';
+export const prepDays=(category,value)=>value===''||value==null?({'أطقم بيبي':7,'باكيج عبادة':4,'توزيعات':10}[category]??7):Number(value);
+
 export const areaMap={
  'عمان':['ناعور','عبدون','الصويفية','خلدا','تلاع العلي','الجبيهة','الشميساني','العبدلي','صويلح','مرج الحمام','شفا بدران','أبو نصير','الجندويل','دير غبار','طبربور','جبل عمان','جبل الحسين','وسط البلد','المقابلين','البنيات','الياسمين','القويسمة','سحاب','ماركا','البيادر','وادي السير','أم السماق','الرابية','الجاردنز','إسكان أبو نصير','أم أذينة','الجويدة','الموقر','الجيزة'],
  'إربد':['إربد','الحصن','الرمثا','بيت راس','الأغوار الشمالية','بني كنانة','الكورة','الطيبة','المزار الشمالي'],
