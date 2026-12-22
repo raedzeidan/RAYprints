@@ -1,0 +1,33 @@
+export const categories=['أطقم بيبي','باكيج عبادة','توزيعات','أكواب مطبوعة','تيشيرتات مطبوعة','هودي مطبوع','أخرى'];
+export const pics={
+ 'أطقم بيبي':'/assets/dc95dec65a82cc9e.png','باكيج عبادة':'/assets/e72a70e9cf9c3249.png','توزيعات':'/assets/08b80904cdc936df.png','أكواب مطبوعة':'/assets/0478815a8424b4ee.png'
+};
+export const stages=['new','progress','ready','courier','delivered'];
+export const labels={new:'جديد',progress:'قيد التجهيز',ready:'جاهز للتسليم',courier:'مع المندوب',delivered:'تم التسليم',late:'متأخر'};
+export const smallStages=['تثبيت','تجهيز','جاهز','مندوب','تسليم'];
+export const dateToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Amman',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+export function addDays(d,n){const a=new Date(d+'T12:00:00Z');a.setUTCDate(a.getUTCDate()+n);return a.toISOString().slice(0,10)}
+export const dateLabel=(d)=>d?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Amman'}).format(new Date(d.length===10?d+'T12:00:00Z':d)):'—';
+export const shortDate=(d)=>d?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:'Asia/Amman'}).format(new Date(d+'T12:00:00Z')):'—';
+export const money=n=>new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:3}).format((Number(n)||0)/1000)+' JD';
+export const fils=n=>Math.round(Number(n||0)*1000);
+export const orderNumber=o=>'RAY-'+String(o.number).padStart(4,'0');
+export const total=o=>o.subtotal_fils-o.discount_fils+o.delivery_fils;
+export const profit=o=>o.subtotal_fils-o.discount_fils-o.cost_fils;
+export const late=o=>o.due_date<dateToday()&&!['delivered','courier'].includes(o.status);
+export const sum=items=>items.reduce((a,i)=>({subtotal:a.subtotal+i.price_fils*i.quantity,cost:a.cost+i.cost_fils*i.quantity}),{subtotal:0,cost:0});
+export const fee=(g,items)=>items.length&&items.every(i=>i.delivery_included)?0:g==='عمان'?2000:3000;
+export const areaMap={
+ 'عمان':['ناعور','عبدون','الصويفية','خلدا','تلاع العلي','الجبيهة','الشميساني','العبدلي','صويلح','مرج الحمام','شفا بدران','أبو نصير','الجندويل','دير غبار','طبربور','جبل عمان','جبل الحسين','وسط البلد','المقابلين','البنيات','الياسمين','القويسمة','سحاب','ماركا','البيادر','وادي السير','أم السماق','الرابية','الجاردنز','إسكان أبو نصير','أم أذينة','الجويدة','الموقر','الجيزة'],
+ 'إربد':['إربد','الحصن','الرمثا','بيت راس','الأغوار الشمالية','بني كنانة','الكورة','الطيبة','المزار الشمالي'],
+ 'الزرقاء':['الزرقاء','الرصيفة','الهاشمية','بيرين','الأزرق','الضليل'],
+ 'البلقاء':['السلط','الفحيص','ماحص','عين الباشا','دير علا','الشونة الجنوبية'],
+ 'مادبا':['مادبا','ماعين','ذيبان','مليح'],
+ 'جرش':['جرش','سوف','ساكب','برما'],
+ 'عجلون':['عجلون','كفرنجة','عنجرة','صخرة'],
+ 'المفرق':['المفرق','رحاب','الخالدية','البادية الشمالية','أم الجمال'],
+ 'الكرك':['الكرك','المزار الجنوبي','مؤتة','القصر','غور الصافي'],
+ 'الطفيلة':['الطفيلة','بصيرا','الحسا','القادسية'],
+ 'معان':['معان','وادي موسى','الشوبك','الحسينية'],
+ 'العقبة':['العقبة','القويرة','وادي رم','الديسة']
+};

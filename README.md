@@ -1,3 +1,27 @@
 # RAY Prints
 
-Mobile-first internal order management for RAY Prints. Real application code and deployment instructions will follow in the next commit.
+Mobile-first Arabic (RTL) internal order management application based on the approved [Figma RAY design system](https://www.figma.com/design/pfxD7d2c8G34svu0CP9zJm/RAY-Prints?node-id=4-7).
+
+## Run / Figma Make
+- Install Node 20+ and run `npm ci`, then `npm run dev`. Production: `npm run build` (Vite, output `dist/`).
+- In Figma Make create a new file, choose **Clone repository**, enter `https://github.com/raedzeidan/RAYprints`, select branch `main`, and clone. Start with `npm run dev`.
+- The public HTTPS API endpoint is configured in `src/config.js`; an optional Vite variable `VITE_API_URL` overrides it. The browser does not need or receive a database password.
+- Owner login: username `admin`. The initial password is provided privately outside this repository. Change it after the first login. No open registration. Never store passwords, customer data, bearer tokens or DATABASE_URL in GitHub or Figma Make prompts.
+- To install on a supported mobile browser, publish over HTTPS and use Add to Home Screen. The UI supports responsive mobile viewports and safe areas. Internet is required; no offline order changes.
+
+## Architecture
+- React + Vite; Alexandria font packaged locally; Figma photographs/icons packaged locally; white/brand yellow/brown design tokens.
+- HTTPS API deployed as Neon Function `rayapi`; Node.js + node-postgres. Runtime injects pooled DATABASE_URL. The main project is **RAY-Prints**, project ID `billowing-king-03863573`, main branch `br-lively-river-bgi3zezz`, database `ray_prints`. API: `https://br-lively-river-bgi3zezz-rayapi.compute.c-9.eu-central-1.aws.neon.tech/`.
+- Owner account password uses salted scrypt; opaque random 30-day sessions stored only as hashes in DB; bounded login attempts; all product and order routes require authentication; first login forces password change. The frontend sends a bearer token rather than a database secret.
+- For auditability deleting an order is a soft-delete, excluded from orders, financial totals, customer history. Order prices/costs are snapshots and recomputed on the server using the current product catalogue on confirmation.
+- Orders record confirmed/due dates, customer, phone, governorate, area, detailed address, multiple item customizations, design attachment, quantities, costs/prices, discount, shipping, deposit, status and timeline. Orders are created manually; no Instagram integration.
+- Delivery 2 JD in Amman, 3 JD outside Amman by default, zero added if all products include delivery. Editable at confirmation; shipping charge and cost are equal. Profit = product sales minus product costs minus discount. Deposit/remaining amounts are tracked separately from sales profit.
+- Dates use Asia/Amman; latest item lead time determines default deadline. Default lead times for categories: baby 7 calendar days, worship 4, giveaways 10; editable per product. Jordan area list contains common options and allows a custom area via search.
+- Production starts without example orders, products or customers. The category photos are reference assets, not actual business inventory; product images are uploaded by the owner. Test data exists only on a separate QA branch.
+- In-app alerts are computed from due/late/ready status. No push notification or courier integration in this release.
+- Product images/design attachments stored in Postgres as size-limited compressed data URLs for this initial small internal application; object storage is recommended at higher volume.
+- Schema: `backend/migrations/001_initial.sql`; backend source `backend/index.mjs`, domain validation in `backend/model.mjs`. To redeploy, use `npm run build:api` and the Neon Functions deployment with the bundled `backend/dist/index.mjs` as the ZIP entry. Do not include credentials in the deployment source.
+- `npm test` tests financial, deadline and validation rules. `npm run build` checks production frontend.
+
+## Important
+Keep the source repository private if you do not want the brand artwork and source code publicly visible. The current repository has public visibility; this does not make authenticated database records public. Do not enable arbitrary public signup or bypass the server auth check. Before opening the application to real business data, verify your published Make origin, HTTPS and owner credentials. The initial version has one owner account, no individual multi-user permissions, no permanent deletion UI, and no offline synchronization.

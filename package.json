@@ -1,0 +1,23 @@
+{
+  "name": "ray-prints",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "node --test tests/*.test.mjs",
+    "build:api": "esbuild backend/index.mjs --bundle --platform=node --format=esm --external:pg-native --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\" --outfile=backend/dist/index.mjs"
+  },
+  "dependencies": {
+    "@fontsource/alexandria": "^5.2.8",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0",
+    "esbuild": "^0.25.0"
+  }
+}

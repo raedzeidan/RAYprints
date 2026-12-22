@@ -1,0 +1,6 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {addDays,totals,deliveryFee,integer,validateDate} from '../backend/model.mjs';
+import {total,profit,fee,sum,money} from '../src/domain.js';
+test('Amman delivery and outside delivery; included delivery is zero',()=>{assert.equal(deliveryFee('عمان',[{delivery_included:false}]),2000);assert.equal(deliveryFee('إربد',[{delivery_included:false}]),3000);assert.equal(deliveryFee('عمان',[{delivery_included:true}]),0);assert.equal(fee('إربد',[{delivery_included:false}]),3000)});
+test('calculate currency in fils, shipping margin zero',()=>{const items=[{price_fils:35000,cost_fils:18000,quantity:2}];assert.deepEqual(totals(items),{subtotal:70000,cost:36000});assert.deepEqual(sum(items),{subtotal:70000,cost:36000});const o={subtotal_fils:70000,cost_fils:36000,discount_fils:1000,delivery_fils:3000,deposit_fils:10000};assert.equal(total(o),72000);assert.equal(profit(o),33000);assert.equal(total(o)-o.deposit_fils,62000);assert.equal(money(1500),'1.50 JD')});
+test('automatic deadline is calendar-day based',()=>{assert.equal(addDays('2026-12-22',7),'2026-12-29');assert.equal(addDays('2026-12-29',10),'2027-01-08');assert.throws(()=>validateDate('2026-02-30'));assert.throws(()=>integer(1.5,1,20,'invalid'))});
