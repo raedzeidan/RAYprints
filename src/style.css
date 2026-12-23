@@ -38,3 +38,18 @@
 @media(max-width:350px){.nav{gap:2px;padding-inline:4px}.nav .add-nav{width:44px;height:44px}.nav>button:not(.add-nav){font-size:9px}.header:has(>.icon-button) .head-title:not(:has(+.head-action)){padding-inline-end:0}.head-title h1{font-size:18px}.item-row .photo{width:52px;height:52px}.item-row .plain{padding:4px}}
 
 .delete-icon{border-color:#efd4cd;background:#fff}
+
+/* iOS Safari auto-zooms when a focused form control has font-size < 16px.
+   Keep manual/pinch zoom accessible; only prevent the involuntary focus zoom. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+input:not([type=file]):not([type=checkbox]),textarea,select,.search input{font-size:16px}
+.greeting{margin:0;gap:0}
+.queue-title{align-items:center;gap:8px}
+.queue-title h2{white-space:normal;line-height:1.5;flex:1;min-width:0}
+.queue-title .plain{flex-shrink:0;min-height:40px}
+.preparation-list{display:flex;flex-direction:column;gap:12px;min-width:0}
+.preparation-tile{gap:8px;min-height:0}
+.confirmation-date{display:flex;align-items:center;gap:6px;min-width:0;font-size:11px;color:var(--muted);padding-bottom:8px;border-bottom:1px solid var(--line)}
+.confirmation-date b{margin-inline-start:auto;color:var(--ink);font-size:12px;white-space:nowrap}
+.order-due{white-space:nowrap;flex-shrink:0}
+.preparation-tile .row.muted>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

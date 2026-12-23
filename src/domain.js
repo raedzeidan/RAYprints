@@ -37,3 +37,6 @@ export const areaMap={
  'معان':['معان','وادي موسى','الشوبك','الحسينية'],
  'العقبة':['العقبة','القويرة','وادي رم','الديسة']
 };
+
+// Oldest confirmed order first, then insertion time and order number to break ties.
+export const preparationQueue=orders=>orders.filter(o=>o.status==='new'||o.status==='progress').sort((a,b)=>String(a.confirmed_date||'9999-12-31').localeCompare(String(b.confirmed_date||'9999-12-31'))||String(a.created_at||'').localeCompare(String(b.created_at||''))||Number(a.number)-Number(b.number));
