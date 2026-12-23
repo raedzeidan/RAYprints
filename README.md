@@ -32,3 +32,8 @@ Keep the source repository private if you do not want the brand artwork and sour
 - Settings supports updating the owner name, administrator login username (current password required for a login-name change), and Amman/outside-Amman delivery costs. Rates apply only to newly confirmed orders.
 - More > Categories supports editing the original catalog categories and adding named categories with an image and default preparation days. All categories are available for product selection and the home carousel.
 - The root apple-touch-icon PNG and precomposed fallback, manifest JSON and original icon path use an opaque full-yellow bitmap. Published iOS shortcuts may need reinstallation or removal of cached site data.
+
+### Mobile scrolling and loading
+- The navigation bar has its own reserved safe-area-aware dock; scrollable page content ends above it. Cards and horizontal category rows retain their intrinsic height.
+- Existing built-in category photos are shown via compressed 480px WebP copies bundled with the app. Original full-resolution images and stored database values are unchanged. Icons are rendered as inline SVGs, not separate image resources; logo is bundled too.
+- The service worker caches only immutable, hashed same-origin static build assets. No API data, order images uploaded by users, login data or HTML pages are cached.

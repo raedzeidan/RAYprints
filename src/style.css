@@ -60,3 +60,16 @@ input:not([type=file]):not([type=checkbox]),textarea,select,.search input{font-s
 .dynamic-categories .category{scroll-snap-align:start;min-width:0}
 .category-manage .photo{width:62px;height:62px;border-radius:12px}
 .category-remove-image{align-self:center;min-height:40px}
+
+/* A real scroll viewport above a separate navigation dock. In particular,
+   mobile Safari must not depend on bottom padding under an absolute bar.
+   The content children keep their natural heights, so the last row can scroll
+   completely above the nav on short screens and in installed iOS PWAs. */
+.app{height:100vh;height:100dvh;max-height:100dvh}
+.content{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.content>*{flex-shrink:0}
+.content.has-nav{padding-bottom:22px}
+.nav{position:relative;inset:auto;flex:0 0 72px;width:auto;height:72px;margin:6px 20px calc(12px + env(safe-area-inset-bottom));}
+.dynamic-categories{flex-shrink:0}
+.search .icon{opacity:.9}
+@media(max-width:350px){.nav{inset:auto;width:auto;margin-inline:12px}}
