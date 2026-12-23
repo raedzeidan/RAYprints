@@ -16,7 +16,11 @@ export const total=o=>o.subtotal_fils-o.discount_fils+o.delivery_fils;
 export const profit=o=>o.subtotal_fils-o.discount_fils-o.cost_fils;
 export const late=o=>o.due_date<dateToday()&&!['delivered','courier'].includes(o.status);
 export const sum=items=>items.reduce((a,i)=>({subtotal:a.subtotal+i.price_fils*i.quantity,cost:a.cost+i.cost_fils*i.quantity}),{subtotal:0,cost:0});
-export const fee=(g,items)=>!g||!items.length||items.every(i=>i.delivery_included)?0:g==='عمان'?2000:3000;
+export const defaultDelivery={delivery_amman_fils:2000,delivery_outside_fils:3000};
+export const fee=(g,items,rates=defaultDelivery)=>!g||!items.length||items.every(i=>i.delivery_included)?0:g==='عمان'?rates.delivery_amman_fils:rates.delivery_outside_fils;
+export const categoryName=(item,list)=>list.find(c=>c.id===item.category_id)?.name||item.category||'';
+export const categoryPrepDays=(name,value,list)=>value===''||value==null?(list.find(c=>c.name===name)||list.find(c=>c.is_default))?.prep_days??7:Number(value);
+
 export const productName=p=>p?.name?.trim()||'صنف بدون اسم';
 export const customerName=o=>o?.customer?.trim()||'زبون بدون اسم';
 export const customerKey=o=>o.phone?.trim()?'phone:'+o.phone:'order:'+o.id;

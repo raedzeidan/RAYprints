@@ -53,3 +53,10 @@ input:not([type=file]):not([type=checkbox]),textarea,select,.search input{font-s
 .confirmation-date b{margin-inline-start:auto;color:var(--ink);font-size:12px;white-space:nowrap}
 .order-due{white-space:nowrap;flex-shrink:0}
 .preparation-tile .row.muted>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Catalog management and responsive home category carousel. */
+.dynamic-categories{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 16px)/3);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;padding-bottom:6px;padding-top:4px}
+.dynamic-categories::-webkit-scrollbar{display:none}
+.dynamic-categories .category{scroll-snap-align:start;min-width:0}
+.category-manage .photo{width:62px;height:62px;border-radius:12px}
+.category-remove-image{align-self:center;min-height:40px}

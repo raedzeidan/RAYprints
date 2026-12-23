@@ -26,3 +26,9 @@ Mobile-first Arabic (RTL) internal order management application based on the app
 
 ## Important
 Keep the source repository private if you do not want the brand artwork and source code publicly visible. The current repository has public visibility; this does not make authenticated database records public. Do not enable arbitrary public signup or bypass the server auth check. Before opening the application to real business data, verify your published Make origin, HTTPS and owner credentials. The initial version has one owner account, no individual multi-user permissions, soft deletion only, and no offline synchronization.
+
+## Account, categories and delivery settings
+- Apply `backend/migrations/003_account_categories_delivery.sql` after migrations 001 and 002. Existing orders retain financial snapshots and original category labels; category IDs resolve renamed categories in the current UI.
+- Settings supports updating the owner name, administrator login username (current password required for a login-name change), and Amman/outside-Amman delivery costs. Rates apply only to newly confirmed orders.
+- More > Categories supports editing the original catalog categories and adding named categories with an image and default preparation days. All categories are available for product selection and the home carousel.
+- The root apple-touch-icon PNG and precomposed fallback, manifest JSON and original icon path use an opaque full-yellow bitmap. Published iOS shortcuts may need reinstallation or removal of cached site data.
