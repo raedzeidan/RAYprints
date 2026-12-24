@@ -1,0 +1,7 @@
+ALTER TABLE products ADD COLUMN IF NOT EXISTS stock_quantity integer CHECK (stock_quantity >= 0);
+
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS stock_reserved jsonb NOT NULL DEFAULT '{}'::jsonb;
+
+CREATE OR REPLACE FUNCTION ray_reserve_stock() RETURNS trigger LANGUAGE plpgsql AS $$ DECLARE r record; available integer; BEGIN IF TG_OP='INSERT' THEN FOR r IN SELECT (i->>'product_id')::uuid AS pid, sum((i->>'quantity')::integer)::integer AS qty FROM jsonb_array_elements(NEW.items) i GROUP BY 1 ORDER BY 1 LOOP SELECT stock_quantity INTO available FROM products WHERE id=r.pid AND active AND deleted_at IS NULL FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION 'RAY_STOCK_UNAVAILABLE' USING ERRCODE='P0001'; END IF; IF available IS NOT NULL THEN IF available<r.qty THEN RAISE EXCEPTION 'RAY_STOCK_UNAVAILABLE' USING ERRCODE='P0001'; END IF; UPDATE products SET stock_quantity=stock_quantity-r.qty WHERE id=r.pid; NEW.stock_reserved=NEW.stock_reserved||jsonb_build_object(r.pid::text,r.qty); END IF; END LOOP; ELSIF OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL AND OLD.status<>'delivered' THEN FOR r IN SELECT key::uuid AS pid,value::integer AS qty FROM jsonb_each_text(OLD.stock_reserved) ORDER BY 1 LOOP UPDATE products SET stock_quantity=stock_quantity+r.qty WHERE id=r.pid; END LOOP; END IF; RETURN NEW; END $$;
+
+CREATE OR REPLACE TRIGGER ray_stock_orders BEFORE INSERT OR UPDATE OF deleted_at ON orders FOR EACH ROW EXECUTE FUNCTION ray_reserve_stock();
