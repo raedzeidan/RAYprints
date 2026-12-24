@@ -28,8 +28,27 @@ function Progress({status}){let cur=stages.indexOf(status);return <div className
 function ProductTile({p,onClick}){return <Card onClick={onClick} cls="tile"><Photo src={p.image} category={p.category} categoryId={p.category_id}/><h3>{productName(p)}</h3><p>{p.description||p.category} · {p.prep_days} أيام</p><small>{p.stock_quantity==null?'المخزون غير محدد':p.stock_quantity===0?'نفد المخزون':'المخزون: '+p.stock_quantity+' قطعة'}</small><Amount n={p.price_fils}/></Card>}
 function OrderTile({o,onClick,compact=false,preparation=false}){const i=o.items[0];return <Card onClick={onClick} cls={'order-tile '+(compact?'compact':'')+(preparation?' preparation-tile':'')}>{preparation&&<div className="confirmation-date"><Icon name="calendar" size={16}/><span>تاريخ التثبيت</span><b dir="ltr">{dateLabel(o.confirmed_date)}</b></div>}<div className="row"><b dir="ltr">{orderNumber(o)}</b><Badge status={late(o)?'late':o.status}/></div>{!compact&&<div className="row muted small"><span>{customerName(o)}</span><span className="order-due">{preparation&&'التسليم: '}<span dir="ltr">{shortDate(o.due_date)}</span></span></div>}<div className="order-product"><Photo src={i.image} category={i.category} categoryId={i.category_id}/><div><h3>{productName(i)}{o.items.length>1?' + '+(o.items.length-1):''}</h3>{!compact&&<small>الإجمالي</small>}</div>{!compact&&<Amount n={total(o)}/>}</div>{compact&&<div className="row small"><small dir="ltr">{shortDate(o.due_date)}</small><Amount n={total(o)}/></div>}</Card>}
 function ItemRow({i,action,remove}){return <Card cls="item-row"><Photo src={i.image} category={i.category} categoryId={i.category_id}/><div className="grow"><h3>{productName(i)}</h3><small>{i.quantity} قطعة{i.color?' · '+i.color:''}{i.print_name?' · '+i.print_name:''}</small><Amount n={i.price_fils*i.quantity}/></div>{action&&<button className="plain blue" onClick={action}>تعديل</button>}{remove&&<button className="plain red" onClick={remove}>حذف</button>}</Card>}
-async function imageData(file,maxDimension=1000){if(!file)return '';if(!['image/png','image/jpeg','image/webp'].includes(file.type))throw new Error('اختر صورة JPG أو PNG أو WebP');const bitmap=await createImageBitmap(file);const scale=Math.min(1,maxDimension/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement('canvas');canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();return canvas.toDataURL('image/webp',.78)}
-function Upload({value,onChange,description='أضف صورة الصنف',onError,maxDimension=1000}){return <label className="upload card">{value?<img src={photoSource(value)} alt="الصورة المختارة" className="upload-preview" decoding="async"/>:<><Icon name="upload" size={28}/><b>{description}</b><small>JPG أو PNG</small></>}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={async e=>{try{if(e.target.files[0])onChange(await imageData(e.target.files[0],maxDimension))}catch(e){onError(e.message)}}}/></label>}
+async function imageData(file,maxDimension=1000){
+ if(!file)return '';
+ if(file.type&&!file.type.startsWith('image/'))throw new Error('اختر ملف صورة صالح');
+ let bitmap,objectUrl;
+ try{
+  try{bitmap=await createImageBitmap(file)}catch{objectUrl=URL.createObjectURL(file);bitmap=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('تعذر قراءة الصورة، اختر JPG أو PNG أو WebP'));img.src=objectUrl})}
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+  let scale=Math.min(1,maxDimension/Math.max(bitmap.width,bitmap.height));
+  for(let attempt=0;attempt<12;attempt++){
+   canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+   for(const quality of [.85,.75,.65,.55,.45]){
+    let data=canvas.toDataURL('image/webp',quality);
+    if(!data.startsWith('data:image/webp;')){ctx.globalCompositeOperation='destination-over';ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.globalCompositeOperation='source-over';data=canvas.toDataURL('image/jpeg',quality)}
+    if(/^data:image\/(webp|jpeg);base64,/.test(data)&&data.length<=240000)return data;
+   }
+   scale*=.75;
+  }
+  throw new Error('تعذر ضغط الصورة، جرّب صورة أخرى');
+ }finally{bitmap?.close?.();if(objectUrl)URL.revokeObjectURL(objectUrl)}
+}
+function Upload({value,onChange,description='أضف صورة الصنف',onError,maxDimension=1000}){return <label className="upload card">{value?<img src={photoSource(value)} alt="الصورة المختارة" className="upload-preview" decoding="async"/>:<><Icon name="upload" size={28}/><b>{description}</b><small>يتم ضغط الصورة تلقائياً</small></>}<input type="file" accept="image/*" onChange={async e=>{try{if(e.target.files[0])onChange(await imageData(e.target.files[0],maxDimension))}catch(e){onError(e.message)}}}/></label>}
 function Modal({title,text,confirm,close,confirmText='حذف الطلب',danger=true,busy,error}){return <div className="overlay" onClick={busy?undefined:close}><div className="dialog" role="alertdialog" aria-modal="true" onClick={e=>e.stopPropagation()}><h2>{title}</h2><p>{text}</p>{error&&<div className="modal-error" role="alert">{error}</div>}<Button onClick={confirm} danger={danger} disabled={busy}>{confirmText}</Button><Button onClick={close} secondary disabled={busy}>إلغاء</Button></div></div>}
 const emptyCategory=()=>({name:'',image:'',prep_days:7});
 const emptyDraft=()=>({customer:'',phone:'',governorate:'',area:'',address:'',items:[],discount:'0',deposit:'0',delivery:null,confirmed_date:dateToday(),due_date:'',notes:''});
