@@ -44,3 +44,17 @@ export const areaMap={
 
 // Oldest confirmed order first, then insertion time and order number to break ties.
 export const preparationQueue=orders=>orders.filter(o=>o.status==='new'||o.status==='progress').sort((a,b)=>String(a.confirmed_date||'9999-12-31').localeCompare(String(b.confirmed_date||'9999-12-31'))||String(a.created_at||'').localeCompare(String(b.created_at||''))||Number(a.number)-Number(b.number));
+
+// Catalog color inventory and quantity remaining after other draft items.
+export const colorOptions=value=>[...new Map(String(value??'').split(/[,،;\n\r]+/).map(c=>c.trim()).filter(Boolean).map(c=>[c.toLocaleLowerCase(),c])).values()];
+export const sameColor=(a,b)=>a.toLocaleLowerCase()===b.toLocaleLowerCase();
+export const initialColorStock=p=>colorOptions(p.color).map(color=>({color,quantity:p.color_stock?.find(v=>sameColor(v.color,color))?.quantity??(colorOptions(p.color).length===1&&p.stock_quantity!=null?p.stock_quantity:'')}));
+export const managedStock=p=>Array.isArray(p?.color_stock);
+export const colorAvailable=(p,color,items=[],exclude=-1)=>{
+ if(!p)return 0;
+ const available=managedStock(p)?p.color_stock.find(v=>sameColor(v.color,color||''))?.quantity??0:p.stock_quantity;
+ if(available==null)return 10000;
+ return Math.max(0,available-items.reduce((n,i,index)=>n+(index!==exclude&&i.product_id===p.id&&(!managedStock(p)||sameColor(i.color||'',color||''))?Number(i.quantity)||0:0),0));
+};
+export const totalColorStock=rows=>rows.reduce((n,v)=>n+(Number(v.quantity)||0),0);
+export const unallocatedStock=p=>managedStock(p)?Math.max(0,(p.stock_quantity||0)-totalColorStock(p.color_stock)):0;

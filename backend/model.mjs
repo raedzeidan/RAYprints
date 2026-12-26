@@ -17,3 +17,17 @@ export function optionalPhone(v){const phone=str(v,35,'رقم الهاتف غي�
 export function productInput(b,catalog=categories.map(name=>({name,prep_days:({'أطقم بيبي':7,'باكيج عبادة':4,'توزيعات':10}[name]??7),is_default:name==='أخرى'}))){const requested=str(b.category,70,'تصنيف غير صالح');const selected=requested?catalog.find(c=>c.name===requested):catalog.find(c=>c.is_default)||catalog[0];if(!selected)throw Object.assign(new Error('تصنيف غير صالح'),{status:400});const category=selected.name;return [str(b.name,150,'اسم الصنف طويل'),category,str(b.description,1000,'الوصف طويل'),str(b.color,100,'اللون طويل'),image(b.image),integer(b.cost_fils??0,0,100000000,'التكلفة غير صالحة'),integer(b.price_fils??0,0,100000000,'السعر غير صالح'),integer(b.prep_days===''||b.prep_days==null?selected.prep_days??7:b.prep_days,0,365,'مدة التجهيز غير صالحة'),b.delivery_included===true,b.active!==false]}
 export function customerInput(b,previous={}){return [str(b.customer??previous.customer,150,'اسم الزبون طويل'),optionalPhone(b.phone??previous.phone),str(b.governorate??previous.governorate,60,'المحافظة طويلة'),str(b.area??previous.area,120,'المنطقة طويلة'),str(b.address??previous.address,500,'العنوان طويل'),str(b.notes??previous.notes,2000,'الملاحظات طويلة')]}
 
+
+// The catalog color names and their inventory must describe the same set.
+export function colorNames(value){return [...new Map(String(value??'').split(/[,،;\n\r]+/).map(c=>c.trim()).filter(Boolean).map(c=>[c.toLowerCase(),c])).values()]}
+export function colorInventoryInput(value,colors,previous=[],makeId){
+ const names=colorNames(colors);
+ if(!Array.isArray(value)||!names.length||value.length!==names.length)throw Object.assign(new Error('حدد كمية المخزون لكل لون'),{status:400});
+ const map=new Map();
+ for(const v of value){const name=str(v?.color,100,'اسم اللون غير صالح',true),key=name.toLowerCase();if(map.has(key)||!names.some(n=>n.toLowerCase()===key)||v.quantity==null||v.quantity===''||typeof v.quantity==='boolean')throw Object.assign(new Error('حدد كمية صحيحة لكل لون دون تكرار'),{status:400});map.set(key,integer(v.quantity,0,1000000000,'كمية اللون غير صالحة'))}
+ const result=names.map(color=>({id:(previous||[]).find(v=>v.color.toLowerCase()===color.toLowerCase())?.id||makeId(),color,quantity:map.get(color.toLowerCase())}));
+ integer(result.reduce((n,v)=>n+v.quantity,0),0,1000000000,'إجمالي المخزون كبير جداً');
+ return result;
+}
+export const inventoryTotal=variants=>variants.reduce((n,v)=>n+v.quantity,0);
+export const inventorySignature=p=>JSON.stringify([p.stock_quantity??null,(p.color_stock||[]).map(v=>[v.id,v.color,v.quantity])]);

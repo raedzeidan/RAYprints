@@ -12,3 +12,28 @@ test('preparation queue includes new and in-progress orders only; oldest confirm
 
 test('editable delivery defaults apply to new orders, not to stored totals',()=>{const rates={delivery_amman_fils:2500,delivery_outside_fils:4000};assert.equal(deliveryFee('عمان',[{}],rates),2500);assert.equal(fee('إربد',[{}],rates),4000);assert.equal(fee('عمان',[{delivery_included:true}],rates),0);assert.deepEqual(deliveryInput(rates),[2500,4000]);assert.throws(()=>deliveryInput({delivery_amman_fils:-1,delivery_outside_fils:0}));assert.equal(total({subtotal_fils:10000,discount_fils:0,delivery_fils:2000}),12000)});
 test('dynamic categories keep stable references when renamed and use configurable lead times',()=>{const catalog=[{id:'a',name:'تصنيف جديد',prep_days:12,is_default:false},{id:'b',name:'بدون تصنيف',prep_days:7,is_default:true}];assert.equal(categoryName({category_id:'a',category:'اسم قديم'},catalog),'تصنيف جديد');assert.equal(productInput({category:'تصنيف جديد'},catalog)[7],12);assert.equal(productInput({},catalog)[1],'بدون تصنيف');assert.equal(categoryPrepDays('تصنيف جديد','',catalog),12);assert.deepEqual(categoryInput({name:'تصنيف جديد',image:'',prep_days:10}),['تصنيف جديد','',10]);assert.throws(()=>categoryInput({name:'الكل'}));assert.equal(usernameInput(' Raed.Admin '),'raed.admin');assert.throws(()=>usernameInput('a b'))});
+
+import {colorNames,colorInventoryInput,inventoryTotal,inventorySignature} from '../backend/model.mjs';
+import {colorOptions,initialColorStock,colorAvailable,totalColorStock,unallocatedStock} from '../src/domain.js';
+test('normalize selected colors and validate stock per color, retaining existing IDs',()=>{
+ const old=[{id:'white-id',color:'أبيض',quantity:5}];
+ const colors='أبيض، أزرق; أبيض';
+ assert.deepEqual(colorNames(colors),['أبيض','أزرق']);
+ assert.deepEqual(colorOptions(colors),colorNames(colors));
+ const rows=colorInventoryInput([{color:'أبيض',quantity:5},{color:'أزرق',quantity:3}],colors,old,()=> 'blue-id');
+ assert.deepEqual(rows,[...old,{id:'blue-id',color:'أزرق',quantity:3}]);
+ assert.equal(inventoryTotal(rows),8);
+ assert.throws(()=>colorInventoryInput([{color:'أبيض',quantity:''},{color:'أزرق',quantity:3}],colors,old,()=> 'blue-id'));
+ assert.throws(()=>colorInventoryInput([{color:'أبيض',quantity:1},{color:'أبيض',quantity:2}],colors,old,()=> 'blue-id'));
+ assert.throws(()=>colorInventoryInput([{color:'أبيض',quantity:-1},{color:'أزرق',quantity:3}],colors,old,()=> 'blue-id'));
+ assert.notEqual(inventorySignature({stock_quantity:8,color_stock:rows}),inventorySignature({stock_quantity:7,color_stock:rows}));
+});
+test('draft inventory separates colors and can edit a line without double counting it',()=>{
+ const p={id:'p',color:'أبيض، أزرق',stock_quantity:10,color_stock:[{id:'w',color:'أبيض',quantity:5},{id:'b',color:'أزرق',quantity:3}]};
+ const items=[{product_id:'p',color:'أبيض',quantity:2},{product_id:'p',color:'أزرق',quantity:1},{product_id:'else',color:'أبيض',quantity:99}];
+ assert.equal(colorAvailable(p,'أبيض',items),3);assert.equal(colorAvailable(p,'أزرق',items),2);
+ assert.equal(colorAvailable(p,'أبيض',items,0),5);assert.equal(colorAvailable(p,'أسود',items),0);
+ assert.equal(totalColorStock(p.color_stock),8);assert.equal(unallocatedStock(p),2);
+ assert.deepEqual(initialColorStock({color:p.color,stock_quantity:10}),[{color:'أبيض',quantity:''},{color:'أزرق',quantity:''}]);
+ assert.deepEqual(initialColorStock({color:'أبيض',stock_quantity:4}),[{color:'أبيض',quantity:4}]);
+});

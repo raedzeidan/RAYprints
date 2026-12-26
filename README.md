@@ -37,3 +37,9 @@ Keep the source repository private if you do not want the brand artwork and sour
 - The navigation bar has its own reserved safe-area-aware dock; scrollable page content ends above it. Cards and horizontal category rows retain their intrinsic height.
 - Existing built-in category photos are shown via compressed 480px WebP copies bundled with the app. Original full-resolution images and stored database values are unchanged. Icons are rendered as inline SVGs, not separate image resources; logo is bundled too.
 - The service worker caches only immutable, hashed same-origin static build assets. No API data, order images uploaded by users, login data or HTML pages are cached.
+
+### Inventory by color and product navigation
+- Apply `backend/migrations/005_color_inventory.sql` after 003 (it also creates the earlier aggregate-inventory columns if absent). It replaces the existing order stock trigger without rewriting existing products or orders.
+- When a product has colors, enter the current quantity for each; the total is calculated from the quantities. Existing products with multiple colors and only an aggregate quantity must be allocated manually; a known single-color quantity can be reused. Products without colors retain aggregate inventory.
+- A new order reserves the exact chosen color in a database transaction. Out-of-stock colors and overselling are blocked. Deletion before delivery restores the originally reserved variant; if the variant no longer exists, the returned quantity stays unallocated in the aggregate until the owner allocates it. Delivered orders do not return stock.
+- Product card titles wrap without a fixed height. Product/order flows have explicit close controls and deterministic return destinations.
