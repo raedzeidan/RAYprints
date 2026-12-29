@@ -37,3 +37,15 @@ test('draft inventory separates colors and can edit a line without double counti
  assert.deepEqual(initialColorStock({color:p.color,stock_quantity:10}),[{color:'أبيض',quantity:''},{color:'أزرق',quantity:''}]);
  assert.deepEqual(initialColorStock({color:'أبيض',stock_quantity:4}),[{color:'أبيض',quantity:4}]);
 });
+
+import {phoneIssue,normalizePhoneDigits} from '../src/domain.js';
+test('phone is optional, supports Arabic digits and rejects incomplete or invalid numbers before advancing',()=>{
+ for(const value of ['', '  ', '079 123 4567', '078-123-4567', '+962791234567','00962791234567','065555555','+442079460123','٠٧٩١٢٣٤٥٦٧','۰۷۹۱۲۳۴۵۶۷']){
+  assert.equal(phoneIssue(value),'',value);
+  assert.doesNotThrow(()=>optionalPhone(normalizePhoneDigits(value)));
+ }
+ for(const value of ['123','abc','07912','079123456','07912345678','+96279123456','+9627912345678','0096279123456','07912a4567','+12+345678','---','1234567890123456']){
+  assert.notEqual(phoneIssue(value),'',value);
+ }
+ assert.equal(normalizePhoneDigits('٠٧٩ ۱۲۳ ٤٥٦٧'),'079 123 4567');
+});

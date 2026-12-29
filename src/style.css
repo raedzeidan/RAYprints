@@ -92,3 +92,11 @@ input:not([type=file]):not([type=checkbox]),textarea,select,.search input{font-s
 .order-color-option>span{display:flex;justify-content:space-between;align-items:center;gap:4px;overflow-wrap:anywhere}
 .order-color-option.chosen{background:var(--yellow);border-color:var(--brand)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Inline phone validation: show the problem at the field, not at final save. */
+.phone-field>label{font-size:11px}
+.phone-field input[dir=ltr]{text-align:right}
+.phone-field.field-invalid input[type=tel],
+.phone-field.field-invalid input[type=tel]:focus{border-color:var(--red);box-shadow:0 0 0 2px #b846371a}
+.field-error{display:flex;align-items:flex-start;gap:6px;color:var(--red);font-size:11px;line-height:1.65}
+.field-error>span{display:inline-grid;place-items:center;border:1px solid currentColor;border-radius:50%;width:15px;height:15px;flex:none;font-size:10px;font-weight:600;line-height:1;margin-top:2px}

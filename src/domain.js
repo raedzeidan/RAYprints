@@ -58,3 +58,16 @@ export const colorAvailable=(p,color,items=[],exclude=-1)=>{
 };
 export const totalColorStock=rows=>rows.reduce((n,v)=>n+(Number(v.quantity)||0),0);
 export const unallocatedStock=p=>managedStock(p)?Math.max(0,(p.stock_quantity||0)-totalColorStock(p.color_stock)):0;
+
+// Keep the optional phone field aligned with the server's length/character
+// validation, and catch incomplete Jordanian mobile numbers before advancing.
+export const normalizePhoneDigits=value=>String(value??'').replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)-(d.charCodeAt(0)>=0x06f0?0x06f0:0x0660)));
+export function phoneIssue(value){
+ const raw=normalizePhoneDigits(value).trim();
+ if(!raw)return '';
+ const phone=raw.replace(/[\s-]/g,'');
+ if(raw.length>35||!/^\+?[0-9]{7,15}$/.test(phone))return 'أدخل رقم هاتف صحيحاً من 7 إلى 15 رقماً، بدون حروف.';
+ if(/^07/.test(phone)&&!/^07[0-9]{8}$/.test(phone))return 'رقم الموبايل الأردني يجب أن يتكون من 10 أرقام (مثال: 079 000 0000).';
+ if(/^(?:\+962|00962)7/.test(phone)&&!/^(?:\+962|00962)7[0-9]{8}$/.test(phone))return 'أكمل رقم الموبايل بعد مفتاح الأردن +962 (9 أرقام).';
+ return '';
+}
