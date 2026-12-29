@@ -43,3 +43,8 @@ Keep the source repository private if you do not want the brand artwork and sour
 - When a product has colors, enter the current quantity for each; the total is calculated from the quantities. Existing products with multiple colors and only an aggregate quantity must be allocated manually; a known single-color quantity can be reused. Products without colors retain aggregate inventory.
 - A new order reserves the exact chosen color in a database transaction. Out-of-stock colors and overselling are blocked. Deletion before delivery restores the originally reserved variant; if the variant no longer exists, the returned quantity stays unallocated in the aggregate until the owner allocates it. Delivered orders do not return stock.
 - Product card titles wrap without a fixed height. Product/order flows have explicit close controls and deterministic return destinations.
+
+### Mobile motion and feedback
+- Page and navigation transitions, press states, step indicators, color/quantity selection, confirmation sheets, success and toast feedback use CSS and the browser Web Animations API (no additional runtime dependency). Form values, routes and stock logic are unchanged.
+- Changes to visible catalog/order rows animate their layout without delaying saves/deletes. Bottom sheets retain a short, inert exit state; they cannot intercept taps or submit while closing.
+- Authenticated startup uses a skeleton, and photos fade in over a placeholder without additional requests or a minimum loading delay. All motion respects the OS reduced-motion preference. Optional vibration works only on devices/browser implementations with the Vibration API; iOS Safari has visual feedback instead.

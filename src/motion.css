@@ -1,0 +1,97 @@
+/* RAY micro-interactions: short, restrained, mobile-first. No extra runtime
+   dependency; never delay a data mutation or replace the scroll viewport. */
+:root{
+ --motion-press:110ms;
+ --motion-fast:160ms;
+ --motion-normal:230ms;
+ --motion-ease:cubic-bezier(.2,.72,.3,1);
+ --motion-spring:cubic-bezier(.2,.8,.3,1.12);
+}
+.button,.icon-button,.select-field,.clickable,.summary-hero,.chips button,.nav button,
+.stepper button,.order-color-option,.option,.plain{
+ transition:transform var(--motion-press) var(--motion-ease),background-color var(--motion-fast) ease,border-color var(--motion-fast) ease,color var(--motion-fast) ease,opacity var(--motion-fast) ease;
+}
+@media (hover:none) and (pointer:coarse){
+ .button:not(:disabled):active,.icon-button:not(:disabled):active,.select-field:not(:disabled):active,
+ .clickable:not(:disabled):active,.summary-hero:not(:disabled):active,.chips button:not(:disabled):active,
+ .nav button:not(:disabled):active,.stepper button:not(:disabled):active,.order-color-option:not(:disabled):active,.option:not(:disabled):active{
+  transform:scale(.965);
+ }
+ .stepper button:not(:disabled):active,.nav .add-nav:active{transform:scale(.90)}
+}
+@media (hover:hover) and (pointer:fine){
+ .button:not(:disabled):active,.icon-button:not(:disabled):active,.clickable:not(:disabled):active,.nav button:not(:disabled):active,.stepper button:not(:disabled):active{transform:scale(.98)}
+}
+.head-title{animation:ray-title-in 190ms var(--motion-ease) both}
+@keyframes ray-title-in{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+.nav>button.active .icon{animation:ray-nav-select 220ms var(--motion-spring) both}
+@keyframes ray-nav-select{from{transform:translateY(2px) scale(.90)}to{transform:translateY(0) scale(1)}}
+.stepbars span{transition:background-color var(--motion-normal) var(--motion-ease)}
+.stepbars span.on{animation:ray-step-fill 230ms var(--motion-ease) both}
+@keyframes ray-step-fill{from{clip-path:inset(0 0 0 100% round 4px)}to{clip-path:inset(0 0 0 0 round 4px)}}
+.progress-icon,.badge{transition:background-color var(--motion-normal) ease,color var(--motion-normal) ease}
+.progress-glyph{display:grid;place-items:center}
+.progress-step.current .progress-glyph,.progress-step.complete .progress-glyph{animation:ray-indicator 230ms var(--motion-spring) both}
+@keyframes ray-indicator{from{opacity:.6;transform:scale(.78)}to{opacity:1;transform:scale(1)}}
+.quantity-motion{display:inline-block;animation:ray-number 160ms var(--motion-spring) both}
+@keyframes ray-number{from{opacity:.65;transform:translateY(3px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+.search,.select-field,input:not([type=file]):not([type=checkbox]),textarea,.date-control{
+ transition:border-color var(--motion-fast) ease,box-shadow var(--motion-fast) ease;
+}
+.search:focus-within,.select-field:focus-visible,.content input:not([type=file]):not([type=checkbox]):focus,.content textarea:focus,.date-control:focus-within{
+ border-color:#c59b26;box-shadow:0 0 0 2px #ffd04540;
+}
+.search input:focus{box-shadow:none!important}
+.motion-presence{display:contents}
+.overlay{animation:ray-backdrop-in 180ms ease both}
+.sheet,.dialog{animation:ray-sheet-in 240ms var(--motion-ease) both}
+.motion-presence[data-exiting="true"] .overlay{pointer-events:none!important;animation:ray-backdrop-out 170ms ease both}
+.motion-presence[data-exiting="true"] .sheet,.motion-presence[data-exiting="true"] .dialog{animation:ray-sheet-out 180ms cubic-bezier(.4,0,.7,1) both}
+@keyframes ray-backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes ray-backdrop-out{from{opacity:1}to{opacity:0}}
+@keyframes ray-sheet-in{from{opacity:.7;transform:translateY(32px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ray-sheet-out{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(32px)}}
+.success-check{animation:ray-confirm 270ms var(--motion-spring) both}
+.success-check .icon{animation:ray-indicator 230ms 70ms var(--motion-spring) both}
+@keyframes ray-confirm{from{opacity:.45;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
+.toast{display:flex;align-items:center;justify-content:center;gap:8px;animation:ray-toast-in 230ms var(--motion-ease) both}
+.toast .icon{flex:none;color:var(--brand)}
+.motion-presence[data-exiting="true"] .toast{pointer-events:none;animation:ray-toast-out 170ms ease both}
+@keyframes ray-toast-out{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(5px)}}
+@keyframes ray-toast-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.error{animation:ray-title-in 180ms var(--motion-ease) both}
+.photo-frame{overflow:hidden;position:relative}
+.photo-frame>img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+.photo-frame.is-loading>img{opacity:0}
+.photo-frame.is-loaded>img{animation:ray-image-in 180ms ease both}
+@keyframes ray-image-in{from{opacity:.35}to{opacity:1}}
+.skeleton,.photo-frame.is-loading{
+ background-color:var(--soft);
+ background-image:linear-gradient(105deg,transparent 25%,#fff9 48%,transparent 72%);
+ background-size:220% 100%;
+ animation:ray-skeleton 1250ms linear 3;
+}
+@keyframes ray-skeleton{from{background-position:140% 0}to{background-position:-110% 0}}
+.boot-skeleton{gap:14px}
+.skeleton{border-radius:9px;min-height:12px}
+.skeleton-date{width:46%;height:14px}
+.skeleton-summary{height:76px;border-radius:18px;background-color:var(--yellow)}
+.skeleton-heading{width:49%;height:20px;margin-block-start:4px}
+.skeleton-card{padding:8px;gap:8px;min-height:124px}
+.skeleton-photo{height:65px}
+.skeleton-line{height:12px;width:85%}
+.skeleton-short{height:12px;width:46%;margin-top:5px}
+.skeleton-order{display:flex;flex-direction:row;align-items:center;min-height:85px;gap:10px}
+.skeleton-thumb{width:60px;height:60px;flex:none}
+.loading-spinner,.app[data-busy="true"] .footer .button:disabled::after{
+ content:"";display:inline-block;width:17px;height:17px;flex:none;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:ray-spin .75s linear infinite;
+}
+.loading-spinner{color:#9a7624;width:20px;height:20px}
+@keyframes ray-spin{to{transform:rotate(360deg)}}
+/* Respect accessibility preferences and keep the existing tap targets, scroll
+   positions and form font sizes untouched. */
+@media(prefers-reduced-motion:reduce){
+ .app *, .app *::before,.app *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+ .app button:active{transform:none!important}
+ .photo-frame.is-loaded>img{opacity:1}
+}
